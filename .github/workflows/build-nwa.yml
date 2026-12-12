@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Get official EADK header and app icon
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/numworks/epsilon/master/epsilon/eadk/include/eadk/eadk.h -o src/eadk.h
+          echo 'iVBORw0KGgoAAAANSUhEUgAAADcAAAA4CAIAAADW7/fEAAAAvUlEQVR42u3aMQqAMAxA0R7A2XOI98dDOHsNFxcVBBG1NTZpVfyQQUOaPqTtIHVFWc3hmm6O5fklsSW5byiXl7fHN5SsS5QoUaL8lbIfxl0opxc21Co1UHk3A2Uc9FYrlXKbiSOe9rRXhqG+5OnwtMo1H9b4ivMpj5/NpNJeGX0UPKP0bV5hfQ5lgCgcklx5SZSMyrcuNcc7SpQoURoox7b2BUqU7B6UKFGifFDJ/0uUKFGi5K4Bdw1YlxrlBM7TGV/DFQTyAAAAAElFTkSuQmCC' | base64 -d > src/icon.png
       - name: Compile
         run: make clean build
       - name: Check output
