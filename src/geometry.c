@@ -1,0 +1,10 @@
+#include "geometry.h"
+#include <math.h>
+#define EPS 1e-9
+double det3(Vec3 a,Vec3 b,Vec3 c){return a.x*(b.y*c.z-b.z*c.y)-b.x*(a.y*c.z-a.z*c.y)+c.x*(a.y*b.z-a.z*b.y);}
+int coplanar(Vec3 a,Vec3 b,Vec3 c,Vec3 d){Vec3 ab={b.x-a.x,b.y-a.y,b.z-a.z},ac={c.x-a.x,c.y-a.y,c.z-a.z},ad={d.x-a.x,d.y-a.y,d.z-a.z};return fabs(det3(ab,ac,ad))<EPS;}
+int solve3(Vec3 a,Vec3 b,Vec3 c,Vec3 t,double out[3]){double m[3][4]={{a.x,b.x,c.x,t.x},{a.y,b.y,c.y,t.y},{a.z,b.z,c.z,t.z}};int pc[3],rank=0;for(int col=0;col<3;col++){if(rank>=3)break;int pivot=rank;for(int r=rank;r<3;r++)if(fabs(m[r][col])>fabs(m[pivot][col]))pivot=r;if(fabs(m[pivot][col])<EPS)continue;for(int j=0;j<4;j++){double q=m[rank][j];m[rank][j]=m[pivot][j];m[pivot][j]=q;}double d=m[rank][col];for(int j=0;j<4;j++)m[rank][j]/=d;for(int r=0;r<3;r++)if(r!=rank){double f=m[r][col];for(int j=0;j<4;j++)m[r][j]-=f*m[rank][j];}pc[rank++]=col;}for(int r=rank;r<3;r++)if(fabs(m[r][3])>EPS)return 0;if(rank<3)return 2;for(int r=0;r<rank;r++)out[pc[r]]=m[r][3];return 1;}
+static Vec3 cross(Vec3 a,Vec3 b){Vec3 c={a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};return c;}
+static Vec3 sub(Vec3 a,Vec3 b){Vec3 c={a.x-b.x,a.y-b.y,a.z-b.z};return c;}
+static double dot(Vec3 a,Vec3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+int line_relation(Vec3 p,Vec3 u,Vec3 q,Vec3 v,Vec3*ip,double*s,double*t){Vec3 n=cross(u,v),qp=sub(q,p);double nn=dot(n,n);if(nn<EPS){Vec3 c=cross(qp,u);if(dot(c,c)<EPS)return 2;return 1;}if(fabs(dot(qp,n))>EPS)return 3;double best=0,ss=0,tt=0;int pairs[3][2]={{0,1},{0,2},{1,2}};double P[3]={p.x,p.y,p.z},Q[3]={q.x,q.y,q.z},U[3]={u.x,u.y,u.z},V[3]={v.x,v.y,v.z};for(int k=0;k<3;k++){int i=pairs[k][0],j=pairs[k][1];double d=U[i]*(-V[j])-(-V[i])*U[j];if(fabs(d)>best){best=fabs(d);ss=((Q[i]-P[i])*(-V[j])-(-V[i])*(Q[j]-P[j]))/d;tt=(U[i]*(Q[j]-P[j])-U[j]*(Q[i]-P[i]))/d;}}if(best<EPS)return 3;Vec3 a={p.x+ss*u.x,p.y+ss*u.y,p.z+ss*u.z},b={q.x+tt*v.x,q.y+tt*v.y,q.z+tt*v.z};Vec3 delta=sub(a,b);if(dot(delta,delta)>1e-12)return 3;if(ip)*ip=a;if(s)*s=ss;if(t)*t=tt;return 0;}
