@@ -1,6 +1,6 @@
 CC = arm-none-eabi-gcc
 BUILD_DIR = output
-NWLINK = npx --yes -- nwlink@0.0.16
+NWLINK = npx --yes -- nwlink@1.0.0
 src = src/main.c src/geometry.c
 CFLAGS = -std=c99 $(shell $(NWLINK) eadk-cflags) -Os -Wall -Wextra -fdata-sections -ffunction-sections
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level -Wl,--gc-sections
