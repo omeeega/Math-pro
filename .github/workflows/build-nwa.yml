@@ -1,0 +1,29 @@
+name: Build MATHS PRO NWA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi make
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile
+        run: make clean build
+      - name: Check output
+        run: test -s output/MATHS_PRO.nwa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MATHS_PRO-NWA
+          path: output/MATHS_PRO.nwa
+          if-no-files-found: error
+          retention-days: 30
